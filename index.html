@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q-Learning Grid World</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #eee;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #00d4ff;
+            text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .panel h2 {
+            margin-top: 0;
+            color: #00d4ff;
+            font-size: 1.2em;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        /* Grid Styles */
+        .grid-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 100px);
+            grid-template-rows: repeat(2, 100px);
+            gap: 4px;
+            background: #0a0a1a;
+            padding: 10px;
+            border-radius: 10px;
+        }
+        .cell {
+            background: #1e3a5f;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .cell.goal {
+            background: linear-gradient(135deg, #00c853 0%, #00e676 100%);
+            box-shadow: 0 0 20px rgba(0, 200, 83, 0.5);
+        }
+        .cell.pit {
+            background: linear-gradient(135deg, #d32f2f 0%, #ff5252 100%);
+            box-shadow: 0 0 20px rgba(211, 47, 47, 0.5);
+        }
+        .cell.has-agent {
+            box-shadow: 0 0 25px rgba(0, 212, 255, 0.7);
+        }
+        .agent {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.8);
+            animation: pulse 1.5s ease-in-out infinite;
+            position: absolute;
+            z-index: 10;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .cell-label {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .q-arrow {
+            font-size: 32px;
+            color: #ffeb3b;
+            text-shadow: 0 0 10px rgba(255, 235, 59, 0.5);
+        }
+        .q-values {
+            position: absolute;
+            font-size: 9px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .q-up { top: 5px; }
+        .q-right { right: 5px; top: 50%; transform: translateY(-50%); }
+        .q-down { bottom: 5px; }
+        .q-left { left: 5px; top: 50%; transform: translateY(-50%); }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        button {
+            padding: 12px 24px;
+            font-size: 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: #000;
+        }
+        .btn-primary:hover {
+            box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
+        }
+        .btn-secondary {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: #000;
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+            color: #fff;
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
+            color: #fff;
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Sliders */
+        .slider-group {
+            margin: 15px 0;
+        }
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+        .slider-label span:last-child {
+            color: #00d4ff;
+            font-weight: bold;
+        }
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 4px;
+            background: #1e3a5f;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #00d4ff;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+
+        /* Stats */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .stat-box {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #00d4ff;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        /* Chart */
+        .chart-container {
+            height: 200px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 15px;
+            position: relative;
+        }
+        canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        /* Speed control */
+        .speed-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        /* Log */
+        .log {
+            height: 150px;
+            overflow-y: auto;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .log-entry {
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .log-success { color: #4caf50; }
+        .log-fail { color: #f44336; }
+        .log-info { color: #00d4ff; }
+
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+            .grid {
+                grid-template-columns: repeat(4, 70px);
+                grid-template-rows: repeat(2, 70px);
+            }
+            .agent {
+                width: 35px;
+                height: 35px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Q-Learning Grid World</h1>
+    <p class="subtitle">Watch an AI agent learn to navigate through rewards and dangers</p>
+
+    <div class="container">
+        <div class="panel">
+            <h2>Environment</h2>
+            <div class="grid-container">
+                <div class="grid" id="grid"></div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);"></div>
+                        <span>Agent</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #00c853 0%, #00e676 100%);"></div>
+                        <span>Goal (+10)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: linear-gradient(135deg, #d32f2f 0%, #ff5252 100%);"></div>
+                        <span>Pit (-10)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffeb3b;"></div>
+                        <span>Best Action</span>
+                    </div>
+                </div>
+            </div>
+            <div class="controls">
+                <button class="btn-primary" id="trainBtn" onclick="startTraining()">Train</button>
+                <button class="btn-secondary" id="pauseBtn" onclick="pauseTraining()" disabled>Pause</button>
+                <button class="btn-success" id="stepBtn" onclick="stepEpisode()">Step</button>
+                <button class="btn-primary" id="demoBtn" onclick="runDemo()">Demo</button>
+                <button class="btn-danger" id="resetBtn" onclick="resetAll()">Reset</button>
+            </div>
+            <div class="speed-control">
+                <span>Speed:</span>
+                <input type="range" id="speedSlider" min="1" max="100" value="50" style="width: 150px;">
+                <span id="speedValue">50ms</span>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Hyperparameters</h2>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Learning Rate (α)</span>
+                    <span id="alphaValue">0.10</span>
+                </div>
+                <input type="range" id="alphaSlider" min="0.01" max="1" step="0.01" value="0.1">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Discount Factor (γ)</span>
+                    <span id="gammaValue">0.90</span>
+                </div>
+                <input type="range" id="gammaSlider" min="0" max="1" step="0.01" value="0.9">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Exploration Rate (ε)</span>
+                    <span id="epsilonValue">0.20</span>
+                </div>
+                <input type="range" id="epsilonSlider" min="0" max="1" step="0.01" value="0.2">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Episodes</span>
+                    <span id="episodesValue">500</span>
+                </div>
+                <input type="range" id="episodesSlider" min="10" max="2000" step="10" value="500">
+            </div>
+
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-value" id="episodeCount">0</div>
+                    <div class="stat-label">Episode</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="avgReward">0.00</div>
+                    <div class="stat-label">Avg Reward (100)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="successRate">0%</div>
+                    <div class="stat-label">Success Rate</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="totalSteps">0</div>
+                    <div class="stat-label">Total Steps</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Reward History</h2>
+            <div class="chart-container">
+                <canvas id="rewardChart"></canvas>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Training Log</h2>
+            <div class="log" id="log"></div>
+        </div>
+    </div>
+
+    <script>
+        // Environment constants
+        const GRID_ROWS = 2;
+        const GRID_COLS = 4;
+        const START = [0, 0];
+        const GOAL = [0, 3];
+        const PIT = [1, 1];
+        const ACTIONS = [0, 1, 2, 3]; // up, right, down, left
+        const ACTION_SYMBOLS = ['^', '>', 'v', '<'];
+        const ACTION_NAMES = ['UP', 'RIGHT', 'DOWN', 'LEFT'];
+
+        // State
+        let qTable = {};
+        let rewards = [];
+        let successes = [];
+        let isTraining = false;
+        let isPaused = false;
+        let currentEpisode = 0;
+        let agentPos = [...START];
+        let totalSteps = 0;
+        let animationId = null;
+
+        // Hyperparameters
+        let alpha = 0.1;
+        let gamma = 0.9;
+        let epsilon = 0.2;
+        let maxEpisodes = 500;
+        let speed = 50;
+
+        // Initialize
+        function init() {
+            initQTable();
+            renderGrid();
+            setupSliders();
+            log('System initialized. Click "Train" to start learning!', 'info');
+        }
+
+        function initQTable() {
+            qTable = {};
+            for (let r = 0; r < GRID_ROWS; r++) {
+                for (let c = 0; c < GRID_COLS; c++) {
+                    qTable[`${r},${c}`] = [0, 0, 0, 0];
+                }
+            }
+        }
+
+        function setupSliders() {
+            document.getElementById('alphaSlider').oninput = (e) => {
+                alpha = parseFloat(e.target.value);
+                document.getElementById('alphaValue').textContent = alpha.toFixed(2);
+            };
+            document.getElementById('gammaSlider').oninput = (e) => {
+                gamma = parseFloat(e.target.value);
+                document.getElementById('gammaValue').textContent = gamma.toFixed(2);
+            };
+            document.getElementById('epsilonSlider').oninput = (e) => {
+                epsilon = parseFloat(e.target.value);
+                document.getElementById('epsilonValue').textContent = epsilon.toFixed(2);
+            };
+            document.getElementById('episodesSlider').oninput = (e) => {
+                maxEpisodes = parseInt(e.target.value);
+                document.getElementById('episodesValue').textContent = maxEpisodes;
+            };
+            document.getElementById('speedSlider').oninput = (e) => {
+                speed = 101 - parseInt(e.target.value);
+                document.getElementById('speedValue').textContent = speed + 'ms';
+            };
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+
+            for (let r = 0; r < GRID_ROWS; r++) {
+                for (let c = 0; c < GRID_COLS; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.id = `cell-${r}-${c}`;
+
+                    if (r === GOAL[0] && c === GOAL[1]) {
+                        cell.classList.add('goal');
+                        cell.innerHTML = '<span class="cell-label">G</span>';
+                    } else if (r === PIT[0] && c === PIT[1]) {
+                        cell.classList.add('pit');
+                        cell.innerHTML = '<span class="cell-label">X</span>';
+                    } else {
+                        // Show Q-values and best action arrow
+                        const qValues = qTable[`${r},${c}`];
+                        const bestAction = qValues.indexOf(Math.max(...qValues));
+                        const hasLearned = qValues.some(q => q !== 0);
+
+                        cell.innerHTML = `
+                            <span class="q-arrow">${hasLearned ? ACTION_SYMBOLS[bestAction] : ''}</span>
+                            <span class="q-values q-up">${qValues[0].toFixed(1)}</span>
+                            <span class="q-values q-right">${qValues[1].toFixed(1)}</span>
+                            <span class="q-values q-down">${qValues[2].toFixed(1)}</span>
+                            <span class="q-values q-left">${qValues[3].toFixed(1)}</span>
+                        `;
+                    }
+
+                    // Add agent
+                    if (r === agentPos[0] && c === agentPos[1]) {
+                        cell.classList.add('has-agent');
+                        const agent = document.createElement('div');
+                        agent.className = 'agent';
+                        agent.textContent = '🤖';
+                        cell.appendChild(agent);
+                    }
+
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        function getNextState(state, action) {
+            let [row, col] = state;
+            if (action === 0) row = Math.max(0, row - 1);           // up
+            else if (action === 1) col = Math.min(GRID_COLS - 1, col + 1); // right
+            else if (action === 2) row = Math.min(GRID_ROWS - 1, row + 1); // down
+            else if (action === 3) col = Math.max(0, col - 1);     // left
+            return [row, col];
+        }
+
+        function getReward(state) {
+            if (state[0] === GOAL[0] && state[1] === GOAL[1]) return 10;
+            if (state[0] === PIT[0] && state[1] === PIT[1]) return -10;
+            return -1;
+        }
+
+        function isTerminal(state) {
+            return (state[0] === GOAL[0] && state[1] === GOAL[1]) ||
+                   (state[0] === PIT[0] && state[1] === PIT[1]);
+        }
+
+        function chooseAction(state) {
+            if (Math.random() < epsilon) {
+                return ACTIONS[Math.floor(Math.random() * ACTIONS.length)];
+            }
+            const qValues = qTable[`${state[0]},${state[1]}`];
+            return qValues.indexOf(Math.max(...qValues));
+        }
+
+        async function runEpisode(visualize = true) {
+            let state = [...START];
+            agentPos = [...state];
+            let totalReward = 0;
+            let steps = 0;
+
+            if (visualize) renderGrid();
+
+            while (!isTerminal(state) && steps < 50) {
+                if (isPaused) {
+                    await new Promise(r => setTimeout(r, 100));
+                    continue;
+                }
+
+                const action = chooseAction(state);
+                const nextState = getNextState(state, action);
+                const reward = getReward(nextState);
+                totalReward += reward;
+                steps++;
+                totalSteps++;
+
+                // Q-learning update
+                const stateKey = `${state[0]},${state[1]}`;
+                const nextKey = `${nextState[0]},${nextState[1]}`;
+                const bestNextQ = Math.max(...qTable[nextKey]);
+                qTable[stateKey][action] += alpha * (reward + gamma * bestNextQ - qTable[stateKey][action]);
+
+                state = nextState;
+                agentPos = [...state];
+
+                if (visualize) {
+                    renderGrid();
+                    await new Promise(r => setTimeout(r, speed));
+                }
+            }
+
+            const success = state[0] === GOAL[0] && state[1] === GOAL[1];
+            return { totalReward, success, steps };
+        }
+
+        async function startTraining() {
+            if (isTraining) return;
+            isTraining = true;
+            isPaused = false;
+            updateButtons();
+
+            log(`Starting training for ${maxEpisodes} episodes...`, 'info');
+
+            while (currentEpisode < maxEpisodes && isTraining) {
+                if (isPaused) {
+                    await new Promise(r => setTimeout(r, 100));
+                    continue;
+                }
+
+                const { totalReward, success } = await runEpisode(true);
+                rewards.push(totalReward);
+                successes.push(success ? 1 : 0);
+                currentEpisode++;
+
+                updateStats();
+                updateChart();
+
+                if (currentEpisode % 50 === 0) {
+                    const avgReward = rewards.slice(-100).reduce((a, b) => a + b, 0) / Math.min(100, rewards.length);
+                    const successRate = (successes.slice(-100).reduce((a, b) => a + b, 0) / Math.min(100, successes.length) * 100).toFixed(0);
+                    log(`Episode ${currentEpisode}: Avg Reward = ${avgReward.toFixed(2)}, Success Rate = ${successRate}%`,
+                        success ? 'success' : 'fail');
+                }
+            }
+
+            if (currentEpisode >= maxEpisodes) {
+                log('Training complete!', 'success');
+            }
+
+            isTraining = false;
+            updateButtons();
+        }
+
+        function pauseTraining() {
+            isPaused = !isPaused;
+            document.getElementById('pauseBtn').textContent = isPaused ? 'Resume' : 'Pause';
+            log(isPaused ? 'Training paused' : 'Training resumed', 'info');
+        }
+
+        async function stepEpisode() {
+            if (isTraining) return;
+
+            const { totalReward, success, steps } = await runEpisode(true);
+            rewards.push(totalReward);
+            successes.push(success ? 1 : 0);
+            currentEpisode++;
+
+            updateStats();
+            updateChart();
+
+            log(`Episode ${currentEpisode}: Reward = ${totalReward}, Steps = ${steps}, ${success ? 'SUCCESS' : 'FAILED'}`,
+                success ? 'success' : 'fail');
+        }
+
+        async function runDemo() {
+            if (isTraining) return;
+
+            log('Running demo with learned policy (no exploration)...', 'info');
+
+            let state = [...START];
+            agentPos = [...state];
+            let path = [[...state]];
+
+            renderGrid();
+            await new Promise(r => setTimeout(r, 500));
+
+            while (!isTerminal(state) && path.length < 20) {
+                const qValues = qTable[`${state[0]},${state[1]}`];
+                const action = qValues.indexOf(Math.max(...qValues));
+                state = getNextState(state, action);
+                agentPos = [...state];
+                path.push([...state]);
+
+                renderGrid();
+                await new Promise(r => setTimeout(r, 300));
+            }
+
+            const success = state[0] === GOAL[0] && state[1] === GOAL[1];
+            log(`Demo complete: ${success ? 'Reached Goal!' : 'Fell in Pit!'} Path length: ${path.length}`,
+                success ? 'success' : 'fail');
+        }
+
+        function resetAll() {
+            isTraining = false;
+            isPaused = false;
+            currentEpisode = 0;
+            totalSteps = 0;
+            rewards = [];
+            successes = [];
+            agentPos = [...START];
+
+            initQTable();
+            renderGrid();
+            updateStats();
+            updateChart();
+            updateButtons();
+
+            log('Environment reset. Ready for new training session.', 'info');
+        }
+
+        function updateButtons() {
+            document.getElementById('trainBtn').disabled = isTraining;
+            document.getElementById('pauseBtn').disabled = !isTraining;
+            document.getElementById('stepBtn').disabled = isTraining;
+            document.getElementById('demoBtn').disabled = isTraining;
+            document.getElementById('resetBtn').disabled = isTraining && !isPaused;
+        }
+
+        function updateStats() {
+            document.getElementById('episodeCount').textContent = currentEpisode;
+            document.getElementById('totalSteps').textContent = totalSteps;
+
+            if (rewards.length > 0) {
+                const recent = rewards.slice(-100);
+                const avg = recent.reduce((a, b) => a + b, 0) / recent.length;
+                document.getElementById('avgReward').textContent = avg.toFixed(2);
+
+                const recentSuccess = successes.slice(-100);
+                const rate = (recentSuccess.reduce((a, b) => a + b, 0) / recentSuccess.length * 100).toFixed(0);
+                document.getElementById('successRate').textContent = rate + '%';
+            }
+        }
+
+        function updateChart() {
+            const canvas = document.getElementById('rewardChart');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.parentElement.clientWidth - 30;
+            const height = canvas.parentElement.clientHeight - 30;
+            canvas.width = width;
+            canvas.height = height;
+
+            ctx.clearRect(0, 0, width, height);
+
+            if (rewards.length < 2) return;
+
+            // Calculate moving average
+            const windowSize = 10;
+            const avgRewards = [];
+            for (let i = 0; i < rewards.length; i++) {
+                const start = Math.max(0, i - windowSize + 1);
+                const window = rewards.slice(start, i + 1);
+                avgRewards.push(window.reduce((a, b) => a + b, 0) / window.length);
+            }
+
+            const minReward = Math.min(...rewards);
+            const maxReward = Math.max(...rewards);
+            const range = maxReward - minReward || 1;
+
+            // Draw grid lines
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            ctx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = (height / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+
+            // Draw raw rewards (faded)
+            ctx.strokeStyle = 'rgba(0, 212, 255, 0.3)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            rewards.forEach((r, i) => {
+                const x = (i / (rewards.length - 1)) * width;
+                const y = height - ((r - minReward) / range) * height;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Draw moving average
+            ctx.strokeStyle = '#00d4ff';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            avgRewards.forEach((r, i) => {
+                const x = (i / (avgRewards.length - 1)) * width;
+                const y = height - ((r - minReward) / range) * height;
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.stroke();
+
+            // Labels
+            ctx.fillStyle = '#888';
+            ctx.font = '10px sans-serif';
+            ctx.fillText(maxReward.toFixed(0), 5, 12);
+            ctx.fillText(minReward.toFixed(0), 5, height - 2);
+        }
+
+        function log(message, type = '') {
+            const logDiv = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry log-${type}`;
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logDiv.appendChild(entry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+
+        // Initialize on load
+        window.onload = init;
+        window.onresize = () => {
+            if (rewards.length > 0) updateChart();
+        };
+    </script>
+</body>
+</html>
