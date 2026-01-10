@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +9,7 @@
         * {
             box-sizing: border-box;
         }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
@@ -16,17 +18,20 @@
             margin: 0;
             padding: 20px;
         }
+
         h1 {
             text-align: center;
             color: #00d4ff;
             text-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
             margin-bottom: 10px;
         }
+
         .subtitle {
             text-align: center;
             color: #888;
             margin-bottom: 30px;
         }
+
         .container {
             max-width: 1200px;
             margin: 0 auto;
@@ -34,12 +39,14 @@
             grid-template-columns: 1fr 1fr;
             gap: 30px;
         }
+
         .panel {
             background: rgba(255, 255, 255, 0.05);
             border-radius: 15px;
             padding: 20px;
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
+
         .panel h2 {
             margin-top: 0;
             color: #00d4ff;
@@ -55,6 +62,7 @@
             align-items: center;
             gap: 20px;
         }
+
         .grid {
             display: grid;
             gap: 4px;
@@ -62,6 +70,7 @@
             padding: 10px;
             border-radius: 10px;
         }
+
         .cell {
             background: #1e3a5f;
             border-radius: 8px;
@@ -72,17 +81,21 @@
             position: relative;
             transition: all 0.3s ease;
         }
+
         .cell.goal {
             background: linear-gradient(135deg, #00c853 0%, #00e676 100%);
             box-shadow: 0 0 20px rgba(0, 200, 83, 0.5);
         }
+
         .cell.pit {
             background: linear-gradient(135deg, #d32f2f 0%, #ff5252 100%);
             box-shadow: 0 0 20px rgba(211, 47, 47, 0.5);
         }
+
         .cell.has-agent {
             box-shadow: 0 0 25px rgba(0, 212, 255, 0.7);
         }
+
         .agent {
             width: 50px;
             height: 50px;
@@ -97,28 +110,55 @@
             position: absolute;
             z-index: 10;
         }
+
         @keyframes pulse {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.05); }
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
         }
+
         .cell-label {
             font-size: 28px;
             font-weight: bold;
         }
+
         .q-arrow {
             font-size: 32px;
             color: #ffeb3b;
             text-shadow: 0 0 10px rgba(255, 235, 59, 0.5);
         }
+
         .q-values {
             position: absolute;
             font-size: 9px;
             color: rgba(255, 255, 255, 0.7);
         }
-        .q-up { top: 5px; }
-        .q-right { right: 5px; top: 50%; transform: translateY(-50%); }
-        .q-down { bottom: 5px; }
-        .q-left { left: 5px; top: 50%; transform: translateY(-50%); }
+
+        .q-up {
+            top: 5px;
+        }
+
+        .q-right {
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .q-down {
+            bottom: 5px;
+        }
+
+        .q-left {
+            left: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
 
         /* Controls */
         .controls {
@@ -128,6 +168,7 @@
             justify-content: center;
             margin-top: 20px;
         }
+
         button {
             padding: 12px 24px;
             font-size: 14px;
@@ -138,31 +179,39 @@
             font-weight: bold;
             text-transform: uppercase;
         }
+
         button:hover {
             transform: translateY(-2px);
         }
+
         button:active {
             transform: translateY(0);
         }
+
         .btn-primary {
             background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
             color: #000;
         }
+
         .btn-primary:hover {
             box-shadow: 0 5px 20px rgba(0, 212, 255, 0.4);
         }
+
         .btn-secondary {
             background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
             color: #000;
         }
+
         .btn-danger {
             background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
             color: #fff;
         }
+
         .btn-success {
             background: linear-gradient(135deg, #4caf50 0%, #388e3c 100%);
             color: #fff;
         }
+
         button:disabled {
             opacity: 0.5;
             cursor: not-allowed;
@@ -173,15 +222,18 @@
         .slider-group {
             margin: 15px 0;
         }
+
         .slider-label {
             display: flex;
             justify-content: space-between;
             margin-bottom: 5px;
         }
+
         .slider-label span:last-child {
             color: #00d4ff;
             font-weight: bold;
         }
+
         input[type="range"] {
             width: 100%;
             height: 8px;
@@ -190,6 +242,7 @@
             outline: none;
             -webkit-appearance: none;
         }
+
         input[type="range"]::-webkit-slider-thumb {
             -webkit-appearance: none;
             width: 20px;
@@ -199,10 +252,12 @@
             cursor: pointer;
             box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
         }
+
         input[type="range"]:disabled {
             opacity: 0.5;
             cursor: not-allowed;
         }
+
         input[type="range"]:disabled::-webkit-slider-thumb {
             cursor: not-allowed;
         }
@@ -214,17 +269,20 @@
             gap: 15px;
             margin-top: 15px;
         }
+
         .stat-box {
             background: rgba(0, 0, 0, 0.3);
             padding: 15px;
             border-radius: 10px;
             text-align: center;
         }
+
         .stat-value {
             font-size: 24px;
             font-weight: bold;
             color: #00d4ff;
         }
+
         .stat-label {
             font-size: 12px;
             color: #888;
@@ -239,6 +297,7 @@
             padding: 15px;
             position: relative;
         }
+
         canvas {
             width: 100% !important;
             height: 100% !important;
@@ -252,11 +311,13 @@
             margin-top: 15px;
             flex-wrap: wrap;
         }
+
         .legend-item {
             display: flex;
             align-items: center;
             gap: 8px;
         }
+
         .legend-color {
             width: 20px;
             height: 20px;
@@ -282,22 +343,80 @@
             font-family: monospace;
             font-size: 12px;
         }
+
         .log-entry {
             padding: 3px 0;
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         }
-        .log-success { color: #4caf50; }
-        .log-fail { color: #f44336; }
-        .log-info { color: #00d4ff; }
+
+        .log-success {
+            color: #4caf50;
+        }
+
+        .log-fail {
+            color: #f44336;
+        }
+
+        .log-info {
+            color: #00d4ff;
+        }
+
+        /* Setup Mode */
+        .setup-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .setup-controls label {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        .setup-controls input[type="radio"] {
+            accent-color: #00d4ff;
+        }
+
+        .btn-setup {
+            background: linear-gradient(135deg, #9c27b0 0%, #7b1fa2 100%);
+            color: #fff;
+        }
+
+        .btn-setup.active {
+            background: linear-gradient(135deg, #e040fb 0%, #9c27b0 100%);
+            box-shadow: 0 0 20px rgba(224, 64, 251, 0.5);
+        }
+
+        .cell.setup-mode {
+            cursor: pointer;
+        }
+
+        .cell.setup-mode:hover {
+            outline: 3px solid #e040fb;
+            outline-offset: -3px;
+            transform: scale(1.05);
+        }
+
+        .cell.start {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%) !important;
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
 
         @media (max-width: 900px) {
             .container {
                 grid-template-columns: 1fr;
             }
+
             .grid {
                 grid-template-columns: repeat(4, 70px);
                 grid-template-rows: repeat(2, 70px);
             }
+
             .agent {
                 width: 35px;
                 height: 35px;
@@ -306,6 +425,7 @@
         }
     </style>
 </head>
+
 <body>
     <h1>Q-Learning Grid World</h1>
     <p class="subtitle">Watch an AI agent learn to navigate through rewards and dangers</p>
@@ -317,15 +437,18 @@
                 <div class="grid" id="grid"></div>
                 <div class="legend">
                     <div class="legend-item">
-                        <div class="legend-color" style="background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);"></div>
-                        <span>Agent</span>
+                        <div class="legend-color"
+                            style="background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);"></div>
+                        <span>Start / Agent</span>
                     </div>
                     <div class="legend-item">
-                        <div class="legend-color" style="background: linear-gradient(135deg, #00c853 0%, #00e676 100%);"></div>
+                        <div class="legend-color"
+                            style="background: linear-gradient(135deg, #00c853 0%, #00e676 100%);"></div>
                         <span>Goal (+10)</span>
                     </div>
                     <div class="legend-item">
-                        <div class="legend-color" style="background: linear-gradient(135deg, #d32f2f 0%, #ff5252 100%);"></div>
+                        <div class="legend-color"
+                            style="background: linear-gradient(135deg, #d32f2f 0%, #ff5252 100%);"></div>
                         <span>Pit (-10)</span>
                     </div>
                     <div class="legend-item">
@@ -340,6 +463,12 @@
                 <button class="btn-success" id="stepBtn" onclick="stepEpisode()">Step</button>
                 <button class="btn-primary" id="demoBtn" onclick="runDemo()">Demo</button>
                 <button class="btn-danger" id="resetBtn" onclick="resetAll()">Reset</button>
+            </div>
+            <div class="setup-controls">
+                <button class="btn-setup" id="setupBtn" onclick="toggleSetupMode()">Setup Mode</button>
+                <label><input type="radio" name="cellType" value="start" checked> Start (S)</label>
+                <label><input type="radio" name="cellType" value="goal"> Goal (G)</label>
+                <label><input type="radio" name="cellType" value="pit"> Pit (X)</label>
             </div>
             <div class="speed-control">
                 <span>Speed:</span>
@@ -438,8 +567,8 @@
         let GRID_ROWS = 2;
         let GRID_COLS = 4;
         let START = [0, 0];
-        let GOAL = [0, 3];
-        let PIT = [1, 1];
+        let GOALS = [[0, 3]]; // Array of goal positions
+        let PITS = [[1, 1]]; // Array of pit positions
 
         // State
         let qTable = {};
@@ -451,6 +580,7 @@
         let agentPos = [...START];
         let totalSteps = 0;
         let animationId = null;
+        let isSetupMode = false;
 
         // Hyperparameters
         let alpha = 0.1;
@@ -484,8 +614,8 @@
 
         function updateGridSize() {
             // Reset environment when grid size changes
-            GOAL = [0, GRID_COLS - 1];
-            PIT = [Math.floor(GRID_ROWS / 2), Math.floor(GRID_COLS / 2)];
+            GOALS = [[0, GRID_COLS - 1]];
+            PITS = [[Math.floor(GRID_ROWS / 2), Math.floor(GRID_COLS / 2)]];
             START = [0, 0];
 
             // Update grid CSS
@@ -495,6 +625,16 @@
             grid.style.gridTemplateRows = `repeat(${GRID_ROWS}, ${cellSize}px)`;
 
             resetAll();
+        }
+
+        // Helper function to check if a position is a goal
+        function isGoal(row, col) {
+            return GOALS.some(goal => goal[0] === row && goal[1] === col);
+        }
+
+        // Helper function to check if a position is a pit
+        function isPit(row, col) {
+            return PITS.some(pit => pit[0] === row && pit[1] === col);
         }
 
         function setupSliders() {
@@ -542,10 +682,10 @@
                     cell.className = 'cell';
                     cell.id = `cell-${r}-${c}`;
 
-                    if (r === GOAL[0] && c === GOAL[1]) {
+                    if (isGoal(r, c)) {
                         cell.classList.add('goal');
                         cell.innerHTML = '<span class="cell-label">G</span>';
-                    } else if (r === PIT[0] && c === PIT[1]) {
+                    } else if (isPit(r, c)) {
                         cell.classList.add('pit');
                         cell.innerHTML = '<span class="cell-label">X</span>';
                     } else {
@@ -572,9 +712,87 @@
                         cell.appendChild(agent);
                     }
 
+                    // Add start cell styling (when not showing agent)
+                    if (r === START[0] && c === START[1] && !(r === agentPos[0] && c === agentPos[1])) {
+                        cell.classList.add('start');
+                        if (!cell.innerHTML.includes('cell-label')) {
+                            cell.innerHTML = '<span class="cell-label">S</span>' + cell.innerHTML;
+                        }
+                    }
+
+                    // Setup mode click handlers
+                    if (isSetupMode) {
+                        cell.classList.add('setup-mode');
+                        cell.onclick = () => onCellClick(r, c);
+                    }
+
                     grid.appendChild(cell);
                 }
             }
+        }
+
+        function toggleSetupMode() {
+            if (isTraining) {
+                log('Cannot enter setup mode during training', 'fail');
+                return;
+            }
+            isSetupMode = !isSetupMode;
+            document.getElementById('setupBtn').classList.toggle('active', isSetupMode);
+            renderGrid();
+            if (isSetupMode) {
+                log('Setup mode enabled. Click cells to place Start/Goal/Pit.', 'info');
+            } else {
+                log('Setup mode disabled.', 'info');
+            }
+        }
+
+        function onCellClick(row, col) {
+            const cellType = document.querySelector('input[name="cellType"]:checked').value;
+
+            // Validation: ensure no overlap
+            if (cellType === 'start') {
+                if (isGoal(row, col) || isPit(row, col)) {
+                    log('Cannot place Start on Goal or Pit!', 'fail');
+                    return;
+                }
+                START = [row, col];
+                agentPos = [...START];
+                log(`Start position set to (${row}, ${col})`, 'success');
+            } else if (cellType === 'goal') {
+                if ((row === START[0] && col === START[1]) || isPit(row, col)) {
+                    log('Cannot place Goal on Start or Pit!', 'fail');
+                    return;
+                }
+                // Toggle goal: if already a goal, remove it; otherwise add it
+                const goalIndex = GOALS.findIndex(goal => goal[0] === row && goal[1] === col);
+                if (goalIndex !== -1) {
+                    if (GOALS.length <= 1) {
+                        log('Must have at least one goal!', 'fail');
+                        return;
+                    }
+                    GOALS.splice(goalIndex, 1);
+                    log(`Goal removed from (${row}, ${col}). Total goals: ${GOALS.length}`, 'info');
+                } else {
+                    GOALS.push([row, col]);
+                    log(`Goal added at (${row}, ${col}). Total goals: ${GOALS.length}`, 'success');
+                }
+            } else if (cellType === 'pit') {
+                if ((row === START[0] && col === START[1]) || isGoal(row, col)) {
+                    log('Cannot place Pit on Start or Goal!', 'fail');
+                    return;
+                }
+                // Toggle pit: if already a pit, remove it; otherwise add it
+                const pitIndex = PITS.findIndex(pit => pit[0] === row && pit[1] === col);
+                if (pitIndex !== -1) {
+                    PITS.splice(pitIndex, 1);
+                    log(`Pit removed from (${row}, ${col}). Total pits: ${PITS.length}`, 'info');
+                } else {
+                    PITS.push([row, col]);
+                    log(`Pit added at (${row}, ${col}). Total pits: ${PITS.length}`, 'success');
+                }
+            }
+
+            renderGrid();
         }
 
         function getNextState(state, action) {
@@ -587,14 +805,13 @@
         }
 
         function getReward(state) {
-            if (state[0] === GOAL[0] && state[1] === GOAL[1]) return 10;
-            if (state[0] === PIT[0] && state[1] === PIT[1]) return -10;
+            if (isGoal(state[0], state[1])) return 10;
+            if (isPit(state[0], state[1])) return -10;
             return -1;
         }
 
         function isTerminal(state) {
-            return (state[0] === GOAL[0] && state[1] === GOAL[1]) ||
-                   (state[0] === PIT[0] && state[1] === PIT[1]);
+            return isGoal(state[0], state[1]) || isPit(state[0], state[1]);
         }
 
         function chooseAction(state) {
@@ -641,7 +858,7 @@
                 }
             }
 
-            const success = state[0] === GOAL[0] && state[1] === GOAL[1];
+            const success = isGoal(state[0], state[1]);
             return { totalReward, success, steps };
         }
 
@@ -727,8 +944,8 @@
                 await new Promise(r => setTimeout(r, 300));
             }
 
-            const success = state[0] === GOAL[0] && state[1] === GOAL[1];
-            log(`Demo complete: ${success ? 'Reached Goal!' : 'Fell in Pit!'} Path length: ${path.length}`,
+            const success = isGoal(state[0], state[1]);
+            log(`Demo complete: ${success ? 'Reached a Goal!' : 'Fell in a Pit!'} Path length: ${path.length}`,
                 success ? 'success' : 'fail');
         }
 
@@ -758,6 +975,11 @@
             document.getElementById('resetBtn').disabled = isTraining && !isPaused;
             document.getElementById('rowsSlider').disabled = isTraining;
             document.getElementById('colsSlider').disabled = isTraining;
+            document.getElementById('setupBtn').disabled = isTraining;
+            // Disable setup mode radio buttons during training
+            document.querySelectorAll('input[name="cellType"]').forEach(radio => {
+                radio.disabled = isTraining;
+            });
         }
 
         function updateStats() {
@@ -858,4 +1080,5 @@
         };
     </script>
 </body>
+
 </html>
