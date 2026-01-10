@@ -16,18 +16,36 @@ This project implements Q-Learning with an interactive browser visualization:
 
 **index.html** - Interactive browser visualization
 - Real-time visualization of agent learning
+- **Algorithm selection** - Choose between TD Q-Learning or Monte Carlo Q-Learning
 - Adjustable hyperparameters (α, γ, ε, episodes)
 - Training controls (train, pause, step, demo, reset)
 - **Setup Mode** - Click cells to customize start, goal, and pit positions
 - Reward history chart and training statistics
 
-## Q-Learning Algorithm
+## Q-Learning Algorithms
 
-The implementation uses the following logic:
-- **State space:** 8 cells in a 2x4 grid, represented as string keys "row,col"
+The project implements two reinforcement learning algorithms that users can select:
+
+### 1. TD Q-Learning (Temporal Difference) - Default
+- **Update timing:** After each step (online learning)
+- **Update rule:** Q(s,a) ← Q(s,a) + α[r + γ·max(Q(s',a')) - Q(s,a)]
+- **Characteristics:**
+  - Uses bootstrapping (estimates future value using current Q-table)
+  - Faster learning, lower variance
+  - Biased estimates
+
+### 2. Monte Carlo Q-Learning
+- **Update timing:** At end of complete episode (batch learning)
+- **Update rule:** Q(s,a) ← Q(s,a) + α[G - Q(s,a)], where G is the actual return
+- **Characteristics:**
+  - Uses actual cumulative returns (no bootstrapping)
+  - Unbiased estimates, higher variance
+  - Requires complete episodes
+
+**Common elements:**
+- **State space:** Grid cells, represented as string keys "row,col"
 - **Action space:** 4 actions (up=0, right=1, down=2, left=3)
 - **Rewards:** Goal=+10, Pit=-10, each step=-1
-- **Update rule:** Q(s,a) ← Q(s,a) + α[r + γ·max(Q(s',a')) - Q(s,a)]
 
 Default hyperparameters: α=0.1, γ=0.9, ε=0.2, episodes=500
 
