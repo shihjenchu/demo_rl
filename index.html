@@ -525,7 +525,7 @@
             <div class="speed-control">
                 <span>Speed:</span>
                 <input type="range" id="speedSlider" min="1" max="100" value="50" style="width: 150px;">
-                <span id="speedValue">50ms</span>
+                <span id="speedValue">5000ms</span>
             </div>
         </div>
 
@@ -650,7 +650,7 @@
         let gamma = 0.9;
         let epsilon = 0.2;
         let maxEpisodes = 500;
-        let speed = 50;
+        let speed = 5000;
         let algorithm = 'td'; // 'td' or 'mc'
 
         // Initialize
@@ -738,7 +738,11 @@
                 document.getElementById('episodesValue').textContent = maxEpisodes;
             };
             document.getElementById('speedSlider').oninput = (e) => {
-                speed = 101 - parseInt(e.target.value);
+                // Map slider value (1-100) to speed range (10000ms to 100ms)
+                // Formula: speed = 10100 - (value * 100)
+                // Slider 1 → 10000ms, Slider 100 → 100ms
+                const sliderValue = parseInt(e.target.value);
+                speed = 10100 - (sliderValue * 100);
                 document.getElementById('speedValue').textContent = speed + 'ms';
             };
         }
