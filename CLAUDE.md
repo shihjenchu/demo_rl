@@ -18,6 +18,7 @@ This project implements Q-Learning with an interactive browser visualization:
 - Real-time visualization of agent learning
 - Adjustable hyperparameters (α, γ, ε, episodes)
 - Training controls (train, pause, step, demo, reset)
+- **Setup Mode** - Click cells to customize start, goal, and pit positions
 - Reward history chart and training statistics
 
 ## Q-Learning Algorithm
