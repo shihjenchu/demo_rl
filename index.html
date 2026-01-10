@@ -568,7 +568,7 @@
         let GRID_COLS = 4;
         let START = [0, 0];
         let GOAL = [0, 3];
-        let PIT = [1, 1];
+        let PITS = [[1, 1]]; // Array of pit positions
 
         // State
         let qTable = {};
@@ -615,7 +615,7 @@
         function updateGridSize() {
             // Reset environment when grid size changes
             GOAL = [0, GRID_COLS - 1];
-            PIT = [Math.floor(GRID_ROWS / 2), Math.floor(GRID_COLS / 2)];
+            PITS = [[Math.floor(GRID_ROWS / 2), Math.floor(GRID_COLS / 2)]];
             START = [0, 0];
 
             // Update grid CSS
@@ -625,6 +625,11 @@
             grid.style.gridTemplateRows = `repeat(${GRID_ROWS}, ${cellSize}px)`;
 
             resetAll();
+        }
+
+        // Helper function to check if a position is a pit
+        function isPit(row, col) {
+            return PITS.some(pit => pit[0] === row && pit[1] === col);
         }
 
         function setupSliders() {
@@ -675,7 +680,7 @@
                     if (r === GOAL[0] && c === GOAL[1]) {
                         cell.classList.add('goal');
                         cell.innerHTML = '<span class="cell-label">G</span>';
-                    } else if (r === PIT[0] && c === PIT[1]) {
+                    } else if (isPit(r, c)) {
                         cell.classList.add('pit');
                         cell.innerHTML = '<span class="cell-label">X</span>';
                     } else {
@@ -738,11 +743,10 @@
 
         function onCellClick(row, col) {
             const cellType = document.querySelector('input[name="cellType"]:checked').value;
-            const key = [row, col];
 
             // Validation: ensure no overlap
             if (cellType === 'start') {
-                if ((row === GOAL[0] && col === GOAL[1]) || (row === PIT[0] && col === PIT[1])) {
+                if ((row === GOAL[0] && col === GOAL[1]) || isPit(row, col)) {
                     log('Cannot place Start on Goal or Pit!', 'fail');
                     return;
                 }
@@ -750,7 +754,7 @@
                 agentPos = [...START];
                 log(`Start position set to (${row}, ${col})`, 'success');
             } else if (cellType === 'goal') {
-                if ((row === START[0] && col === START[1]) || (row === PIT[0] && col === PIT[1])) {
+                if ((row === START[0] && col === START[1]) || isPit(row, col)) {
                     log('Cannot place Goal on Start or Pit!', 'fail');
                     return;
                 }
@@ -761,8 +765,15 @@
                     log('Cannot place Pit on Start or Goal!', 'fail');
                     return;
                 }
-                PIT = [row, col];
-                log(`Pit position set to (${row}, ${col})`, 'success');
+                // Toggle pit: if already a pit, remove it; otherwise add it
+                const pitIndex = PITS.findIndex(pit => pit[0] === row && pit[1] === col);
+                if (pitIndex !== -1) {
+                    PITS.splice(pitIndex, 1);
+                    log(`Pit removed from (${row}, ${col}). Total pits: ${PITS.length}`, 'info');
+                } else {
+                    PITS.push([row, col]);
+                    log(`Pit added at (${row}, ${col}). Total pits: ${PITS.length}`, 'success');
+                }
             }
 
             renderGrid();
@@ -779,13 +790,13 @@
 
         function getReward(state) {
             if (state[0] === GOAL[0] && state[1] === GOAL[1]) return 10;
-            if (state[0] === PIT[0] && state[1] === PIT[1]) return -10;
+            if (isPit(state[0], state[1])) return -10;
             return -1;
         }
 
         function isTerminal(state) {
             return (state[0] === GOAL[0] && state[1] === GOAL[1]) ||
-                (state[0] === PIT[0] && state[1] === PIT[1]);
+                isPit(state[0], state[1]);
         }
 
         function chooseAction(state) {
@@ -919,7 +930,7 @@
             }
 
             const success = state[0] === GOAL[0] && state[1] === GOAL[1];
-            log(`Demo complete: ${success ? 'Reached Goal!' : 'Fell in Pit!'} Path length: ${path.length}`,
+            log(`Demo complete: ${success ? 'Reached Goal!' : 'Fell in a Pit!'} Path length: ${path.length}`,
                 success ? 'success' : 'fail');
         }
 
