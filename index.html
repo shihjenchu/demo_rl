@@ -481,6 +481,16 @@
             <h2>Environment Configuration</h2>
             <div class="slider-group">
                 <div class="slider-label">
+                    <span>Algorithm</span>
+                    <span id="algorithmValue">TD Q-Learning</span>
+                </div>
+                <select id="algorithmSelect" style="width: 100%; padding: 8px; border-radius: 5px; background: #1e3a5f; color: #fff; border: 1px solid rgba(255,255,255,0.2); cursor: pointer;">
+                    <option value="td">TD Q-Learning (Standard)</option>
+                    <option value="mc">Monte Carlo Q-Learning</option>
+                </select>
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
                     <span>Grid Rows</span>
                     <span id="rowsValue">2</span>
                 </div>
@@ -588,6 +598,7 @@
         let epsilon = 0.2;
         let maxEpisodes = 500;
         let speed = 50;
+        let algorithm = 'td'; // 'td' or 'mc'
 
         // Initialize
         function init() {
@@ -638,6 +649,13 @@
         }
 
         function setupSliders() {
+            document.getElementById('algorithmSelect').onchange = (e) => {
+                if (isTraining) return;
+                algorithm = e.target.value;
+                const algorithmName = algorithm === 'td' ? 'TD Q-Learning' : 'Monte Carlo Q-Learning';
+                document.getElementById('algorithmValue').textContent = algorithmName;
+                log(`Algorithm changed to: ${algorithmName}`, 'info');
+            };
             document.getElementById('rowsSlider').oninput = (e) => {
                 if (isTraining) return;
                 GRID_ROWS = parseInt(e.target.value);
@@ -823,6 +841,15 @@
         }
 
         async function runEpisode(visualize = true) {
+            if (algorithm === 'td') {
+                return await runEpisodeTD(visualize);
+            } else {
+                return await runEpisodeMC(visualize);
+            }
+        }
+
+        // TD Q-Learning: Updates Q-values after each step
+        async function runEpisodeTD(visualize = true) {
             let state = [...START];
             agentPos = [...state];
             let totalReward = 0;
@@ -843,7 +870,7 @@
                 steps++;
                 totalSteps++;
 
-                // Q-learning update
+                // TD Q-learning update (immediate)
                 const stateKey = `${state[0]},${state[1]}`;
                 const nextKey = `${nextState[0]},${nextState[1]}`;
                 const bestNextQ = Math.max(...qTable[nextKey]);
@@ -858,6 +885,66 @@
                 }
             }
 
+            const success = isGoal(state[0], state[1]);
+            return { totalReward, success, steps };
+        }
+
+        // Monte Carlo Q-Learning: Updates Q-values at end of episode using actual returns
+        async function runEpisodeMC(visualize = true) {
+            let state = [...START];
+            agentPos = [...state];
+            let steps = 0;
+
+            // Store episode trajectory: [state, action, reward]
+            const trajectory = [];
+
+            if (visualize) renderGrid();
+
+            // Generate episode
+            while (!isTerminal(state) && steps < 50) {
+                if (isPaused) {
+                    await new Promise(r => setTimeout(r, 100));
+                    continue;
+                }
+
+                const action = chooseAction(state);
+                const nextState = getNextState(state, action);
+                const reward = getReward(nextState);
+
+                // Record state-action-reward triple
+                trajectory.push({
+                    state: [...state],
+                    action: action,
+                    reward: reward
+                });
+
+                steps++;
+                totalSteps++;
+                state = nextState;
+                agentPos = [...state];
+
+                if (visualize) {
+                    renderGrid();
+                    await new Promise(r => setTimeout(r, speed));
+                }
+            }
+
+            // Monte Carlo update: Calculate returns and update Q-values
+            let G = 0; // Return (cumulative discounted reward)
+
+            // Iterate backwards through the episode
+            for (let t = trajectory.length - 1; t >= 0; t--) {
+                const { state: s, action: a, reward: r } = trajectory[t];
+
+                // Calculate return: G = r + γ * G
+                G = r + gamma * G;
+
+                // Update Q-value using the actual return
+                const stateKey = `${s[0]},${s[1]}`;
+                qTable[stateKey][a] += alpha * (G - qTable[stateKey][a]);
+            }
+
+            const totalReward = trajectory.reduce((sum, step) => sum + step.reward, 0);
             const success = isGoal(state[0], state[1]);
             return { totalReward, success, steps };
         }
@@ -973,6 +1060,7 @@
             document.getElementById('stepBtn').disabled = isTraining;
             document.getElementById('demoBtn').disabled = isTraining;
             document.getElementById('resetBtn').disabled = isTraining && !isPaused;
+            document.getElementById('algorithmSelect').disabled = isTraining;
             document.getElementById('rowsSlider').disabled = isTraining;
             document.getElementById('colsSlider').disabled = isTraining;
             document.getElementById('setupBtn').disabled = isTraining;
