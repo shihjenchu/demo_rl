@@ -57,8 +57,6 @@
         }
         .grid {
             display: grid;
-            grid-template-columns: repeat(4, 100px);
-            grid-template-rows: repeat(2, 100px);
             gap: 4px;
             background: #0a0a1a;
             padding: 10px;
@@ -200,6 +198,13 @@
             background: #00d4ff;
             cursor: pointer;
             box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
+        }
+        input[type="range"]:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        input[type="range"]:disabled::-webkit-slider-thumb {
+            cursor: not-allowed;
         }
 
         /* Stats */
@@ -344,6 +349,22 @@
         </div>
 
         <div class="panel">
+            <h2>Environment Configuration</h2>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Grid Rows</span>
+                    <span id="rowsValue">2</span>
+                </div>
+                <input type="range" id="rowsSlider" min="2" max="8" step="1" value="2">
+            </div>
+            <div class="slider-group">
+                <div class="slider-label">
+                    <span>Grid Columns</span>
+                    <span id="colsValue">4</span>
+                </div>
+                <input type="range" id="colsSlider" min="2" max="10" step="1" value="4">
+            </div>
+
             <h2>Hyperparameters</h2>
             <div class="slider-group">
                 <div class="slider-label">
@@ -409,14 +430,16 @@
 
     <script>
         // Environment constants
-        const GRID_ROWS = 2;
-        const GRID_COLS = 4;
-        const START = [0, 0];
-        const GOAL = [0, 3];
-        const PIT = [1, 1];
         const ACTIONS = [0, 1, 2, 3]; // up, right, down, left
         const ACTION_SYMBOLS = ['^', '>', 'v', '<'];
         const ACTION_NAMES = ['UP', 'RIGHT', 'DOWN', 'LEFT'];
+
+        // Configurable grid parameters
+        let GRID_ROWS = 2;
+        let GRID_COLS = 4;
+        let START = [0, 0];
+        let GOAL = [0, 3];
+        let PIT = [1, 1];
 
         // State
         let qTable = {};
@@ -438,6 +461,12 @@
 
         // Initialize
         function init() {
+            // Set initial grid dimensions
+            const grid = document.getElementById('grid');
+            const cellSize = Math.max(60, Math.min(100, 400 / Math.max(GRID_ROWS, GRID_COLS)));
+            grid.style.gridTemplateColumns = `repeat(${GRID_COLS}, ${cellSize}px)`;
+            grid.style.gridTemplateRows = `repeat(${GRID_ROWS}, ${cellSize}px)`;
+
             initQTable();
             renderGrid();
             setupSliders();
@@ -453,7 +482,34 @@
             }
         }
 
+        function updateGridSize() {
+            // Reset environment when grid size changes
+            GOAL = [0, GRID_COLS - 1];
+            PIT = [Math.floor(GRID_ROWS / 2), Math.floor(GRID_COLS / 2)];
+            START = [0, 0];
+
+            // Update grid CSS
+            const grid = document.getElementById('grid');
+            const cellSize = Math.max(60, Math.min(100, 400 / Math.max(GRID_ROWS, GRID_COLS)));
+            grid.style.gridTemplateColumns = `repeat(${GRID_COLS}, ${cellSize}px)`;
+            grid.style.gridTemplateRows = `repeat(${GRID_ROWS}, ${cellSize}px)`;
+
+            resetAll();
+        }
+
         function setupSliders() {
+            document.getElementById('rowsSlider').oninput = (e) => {
+                if (isTraining) return;
+                GRID_ROWS = parseInt(e.target.value);
+                document.getElementById('rowsValue').textContent = GRID_ROWS;
+                updateGridSize();
+            };
+            document.getElementById('colsSlider').oninput = (e) => {
+                if (isTraining) return;
+                GRID_COLS = parseInt(e.target.value);
+                document.getElementById('colsValue').textContent = GRID_COLS;
+                updateGridSize();
+            };
             document.getElementById('alphaSlider').oninput = (e) => {
                 alpha = parseFloat(e.target.value);
                 document.getElementById('alphaValue').textContent = alpha.toFixed(2);
@@ -700,6 +756,8 @@
             document.getElementById('stepBtn').disabled = isTraining;
             document.getElementById('demoBtn').disabled = isTraining;
             document.getElementById('resetBtn').disabled = isTraining && !isPaused;
+            document.getElementById('rowsSlider').disabled = isTraining;
+            document.getElementById('colsSlider').disabled = isTraining;
         }
 
         function updateStats() {
