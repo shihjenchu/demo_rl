@@ -43,6 +43,11 @@ Default hyperparameters: α=0.1, γ=0.9, ε=0.2, episodes=500
 
 ## Development Practices
 
+### Git Workflow
+- **ALWAYS create a new branch before making any changes**
+- Use descriptive branch names (e.g., `feature/new-algorithm`, `fix/reward-calculation`)
+- Never make changes directly on the master branch
+
 ### Coding Style Conventions
 
 **Python:**
