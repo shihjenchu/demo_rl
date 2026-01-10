@@ -17,6 +17,9 @@ This project implements Q-Learning with an interactive browser visualization:
 **index.html** - Interactive browser visualization
 - Real-time visualization of agent learning
 - **Algorithm selection** - Choose between TD Q-Learning or Monte Carlo Q-Learning
+- **Visual update indicators** - See when Q-values are updated:
+  - TD: Yellow pulse on cells after each step (online learning)
+  - MC: Yellow pulse on all visited cells at episode end (batch learning)
 - Adjustable hyperparameters (α, γ, ε, episodes)
 - Training controls (train, pause, step, demo, reset)
 - **Setup Mode** - Click cells to customize start, goal, and pit positions
@@ -29,6 +32,7 @@ The project implements two reinforcement learning algorithms that users can sele
 ### 1. TD Q-Learning (Temporal Difference) - Default
 - **Update timing:** After each step (online learning)
 - **Update rule:** Q(s,a) ← Q(s,a) + α[r + γ·max(Q(s',a')) - Q(s,a)]
+- **Visual indicator:** Yellow pulse on cell after each step
 - **Characteristics:**
   - Uses bootstrapping (estimates future value using current Q-table)
   - Faster learning, lower variance
@@ -37,6 +41,7 @@ The project implements two reinforcement learning algorithms that users can sele
 ### 2. Monte Carlo Q-Learning
 - **Update timing:** At end of complete episode (batch learning)
 - **Update rule:** Q(s,a) ← Q(s,a) + α[G - Q(s,a)], where G is the actual return
+- **Visual indicator:** Yellow pulse on all visited cells simultaneously at episode end
 - **Characteristics:**
   - Uses actual cumulative returns (no bootstrapping)
   - Unbiased estimates, higher variance
